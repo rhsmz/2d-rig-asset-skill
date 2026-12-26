@@ -28,3 +28,10 @@ metadata:
 - Obtain a same-canvas RGBA PNG using an independently reviewed and approved local tool. No model is invoked by this skill. Do not claim actual inference unless separately evidenced.
 - Run `repair-import BUNDLE JOB RESULT_PNG CANDIDATE --pose-path POSES`. Review `before.png`, `after.png`, `added-mask.png`, `unfilled-mask.png`, `qa/` and report. Any remaining gap, unwanted shape or pose failure is unresolved, even if static reconstruction passes.
 - Only after the user approves the exact candidate manifest SHA, run `repair-adopt BUNDLE CANDIDATE APPROVED_MANIFEST_SHA NEW_BUNDLE`, then rerun inspect/noise QA. The edited part remains pending. Accepted parts cannot be changed by repair or noise adoption until review is explicitly reopened.
+
+## Local model stage (v0.2.1-dev)
+
+- For a reviewed input image, create a full-canvas box/positive-negative point JSON and run `segment`. Prefer CPU GrabCut if no reviewed local SAM2 installation/checkpoint exists. Never download or execute unreviewed dependencies, checkpoints or configs.
+- For SAM2 select the installed trusted model/config and explicit device, in a network-isolated environment. Inspect point mismatches, contour, alpha, fine details and reconstruction; binary masks cannot recover fractional alpha from opaque backgrounds. Do not report model score as verified quality.
+- For ComfyUI require explicit user confirmation of network isolation and workflow SHA before `comfy-run --isolated`; use only reviewed local models/nodes, pre-staged inputs and API-format graphs returning one RGBA PNG. Do not compute and substitute an approval SHA on behalf of the user. The client cannot verify server egress. Never submit to remote hosts or paid services.
+- Run repair-import and inspect before presenting any candidate for approval; retain the master and accepted parts. Actual SAM2/ComfyUI/See-through inference is unverified; mock protocol tests do not establish model or editor compatibility.

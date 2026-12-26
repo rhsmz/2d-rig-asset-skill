@@ -16,3 +16,10 @@ No time or automation guarantees. Prioritize working local adapter over cloud in
 ## v0.2.0-dev checkpoint
 - Model-neutral file exchange, explicit fill mask, source/job integrity, candidate-only QA, hash-bound adoption and accepted-part lock tested with synthetic data.
 - Actual local inference, segmentation, GPU benchmarks, cross-platform and official editor tests remain pending. Do not treat file exchange as model integration or a production release.
+
+## v0.2.1-dev checkpoint
+
+- CPU GrabCut with box/point prompts implemented and executed; preserves selected source RGBA.
+- Optional SAM2 image predictor adapter implemented, mocked at the adapter boundary only; real checkpoint/GPU inference pending.
+- Local ComfyUI API runner implemented with loopback-only requests, no redirects/proxy, explicit reviewed-workflow hash and user-attested isolation. Mock server verified; actual ComfyUI/See-through workflow and model tests pending.
+- Next: validate trusted local model on real artwork, multi-part prompt plans, alpha matting and See-through layer/PSD import. No production-quality segmentation claim.

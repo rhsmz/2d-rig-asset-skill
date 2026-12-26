@@ -3,6 +3,8 @@ import argparse
 import json
 
 from build import build
+from segment import segment
+from comfy import comfy_run
 from complete import complete
 from noise import adopt, detect, propose
 from preview import inspect
@@ -32,6 +34,13 @@ def main():
     cmd('repair-export',repair_export,['bundle','part_id','fill_mask','provider','model','model_version','output'])
     cmd('repair-import',repair_import,['bundle','job_dir','result','output']).add_argument('--pose-path')
     cmd('repair-adopt',repair_adopt,['bundle','candidate_dir','approved_sha','output'])
+    p=cmd('segment',segment,['image','prompt','output'])
+    p.add_argument('--backend',choices=['grabcut','sam2'],default='grabcut')
+    p.add_argument('--checkpoint'); p.add_argument('--config')
+    p.add_argument('--device',choices=['cpu','cuda'],default='cpu')
+    p=cmd('comfy-run',comfy_run,['workflow','output_node','approved_sha','output'])
+    p.add_argument('--port',type=int,default=8188); p.add_argument('--timeout',type=int,default=600)
+    p.add_argument('--isolated',action='store_true')
     args=vars(parser.parse_args())
     func=args.pop('func'); args.pop('command')
     if 'status' in args and args['status'] not in ('accepted','pending','rejected'):

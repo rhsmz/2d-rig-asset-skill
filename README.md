@@ -79,3 +79,28 @@ python scripts/cli.py inspect work/repaired work/qa-repaired --pose-path samples
 ```
 
 English: export an explicit binary full-canvas fill mask over transparent pixels only. Run a separately reviewed local model yourself. Import a same-size RGBA PNG, preserving all original visible pixels, including partial alpha, and rejecting additions outside the fill region. Inspect the candidate and its QA. Adoption requires the exact approved candidate manifest SHA and preserves every other part. Re-run pose and noise QA after adoption. This is a model-neutral filesystem bridge, not verified ComfyUI, See-through or Nano Banana inference. The public sample images are generated on demand; do not commit private workspaces.
+
+## v0.2.1-dev — Local inference adapters / ローカル推論接続
+
+GrabCut (CPU) is tested; SAM2 is an optional inference adapter, not a verified model run. Install separately after reviewing dependencies. To run all tests install the optional CPU requirements:
+```bash
+python -m pip install -r requirements-local.txt
+python -m unittest discover -s tests -v
+```
+Create a full-image-coordinate prompt JSON, with an exclusive right/bottom box and positive (1) / negative (0) points:
+```json
+{"box":[10,10,200,300],"points":[[80,80,1],[5,5,0]]}
+```
+```bash
+python scripts/cli.py segment input.png prompt.json work/foreground
+python scripts/cli.py segment input.png prompt.json work/sam --backend sam2 --checkpoint /local/trusted.pt --config configs/sam2.1/sam2.1_hiera_t.yaml --device cuda
+```
+SAM2 requires separately installed, reviewed SAM-2 and compatible Torch, local trusted checkpoints/config, no automatic downloads. Use a network-isolated environment; do not load arbitrary checkpoints/configs. CPU compatibility for SAM2 remains unverified. The output mask is full canvas L, foreground RGBA preserves selected pixels including alpha; opaque background inputs get a binary boundary, not alpha matting. Normalize ICC/orientation to untagged sRGB before running. Reuse mask.png in a build plan (or foreground.png as a new master after review). Scores are not calibrated quality guarantees. No automatic semantic labeling or hidden-pixel reconstruction.
+
+ComfyUI: prepare a reviewed API-format JSON graph locally (not editor-format), with pre-staged local inputs, reviewed model/custom nodes and a saved output node producing exactly one untagged RGBA PNG. Use a network-isolated server on 127.0.0.1, disable paid/API nodes (e.g. --offline on versions supporting it), and review the exact workflow SHA-256. The CLI cannot enforce server isolation or verify custom-node/model provenance. No cloud API or upload endpoint is used.
+```bash
+python scripts/cli.py comfy-run workflow-api.json 9 APPROVED_WORKFLOW_SHA256 work/comfy --isolated
+```
+The returned result.png is only a candidate; for repairs pass it to repair-import with the corresponding existing job and check QA before adoption. Timeout does not cancel the server queue. ComfyUI transport was tested against a local mock server; actual See-through custom nodes, workflow compatibility and real inference are not yet tested. No preset workflow or weights bundled.
+
+日本語：GrabCutで矩形・点指定の分割をCPU実行できます。SAM2は任意のローカル重みを使用する接続実装で、実推論未検証です。ComfyUIは隔離済みローカルサーバーと承認済みワークフローのみを対象にし、結果を自動採用しません。See-through専用ワークフロー、透過マッティング、意味的な自動分割・遮蔽補完は未完了です。

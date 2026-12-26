@@ -10,3 +10,9 @@ Direct dependencies installed separately:
 Only source-level dependency terms reviewed; platform-specific wheels may include additional libraries and notices. No binary distribution, no fully audited dependency SBOM or vulnerability scan in MVP. Review the exact wheel contents and notices before redistributing. Versions below reproduce this environment, not a claim of latest/security status. No dependency code copied into this repository.
 
 Sample robot and synthetic fixtures are independently generated geometric artwork in this delivery, no third-party sources. Proposed MIT terms apply to them too, subject to the user's approval of release and rights. No private game asset included.
+
+## Optional local adapters (v0.2.1-dev)
+
+- OpenCV source Apache-2.0; Python packaging MIT; wheel contents have additional notices (https://github.com/opencv/opencv-python). Tested cv2 4.13.0, distribution 4.13.0.92. Do not install multiple cv2 distributions in the same environment.
+- SAM-2 package declares Apache-2.0 (https://github.com/facebookresearch/sam2/blob/main/setup.py); verify exact code revision, checkpoint terms, Torch and transitive packages before use. No bundled weights and no tested real model environment.
+- ComfyUI server GPL-3.0 (https://github.com/Comfy-Org/ComfyUI/blob/master/LICENSE); this project uses independent HTTP client code, no server code bundled. Review selected custom nodes and weights separately. See-through dedicated integration not verified.

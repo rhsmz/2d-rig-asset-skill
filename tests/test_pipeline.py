@@ -114,6 +114,8 @@ class PipelineTest(unittest.TestCase):
         Image.new('L',(96,96)).save(self.d/'protect.png')
         r=propose(b/'parts/body.png',self.d/'protect.png',self.d/'cand')
         with self.assertRaises(ValueError): adopt(b,'body',self.d/'cand','wrong',self.d/'bad')
+        review(b,'body','accepted',sha(b/'parts/body.png'),self.d/'accepted')
+        with self.assertRaises(ValueError): adopt(self.d/'accepted','body',self.d/'cand',r['candidate_sha256'],self.d/'bad-locked')
         adopt(b,'body',self.d/'cand',r['candidate_sha256'],self.d/'adopted')
         self.assertEqual(load_bundle(self.d/'adopted')['parts'][0]['review'],'pending')
         self.assertNotEqual(sha(b/'parts/body.png'),sha(self.d/'adopted/parts/body.png'))

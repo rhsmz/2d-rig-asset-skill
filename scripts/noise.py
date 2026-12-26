@@ -129,6 +129,8 @@ def propose(image, protect, output):
 def adopt(bundle, part_id, candidate_dir, approved_sha, output):
     m = load_bundle(bundle)
     p = next(p for p in m['parts'] if p['id'] == part_id)
+    if p['review'] == 'accepted':
+        raise ValueError('accepted part is locked; explicitly reopen review first')
     d = Path(candidate_dir)
     r = read_json(d/'report.json')
     image = d/'candidate.png'

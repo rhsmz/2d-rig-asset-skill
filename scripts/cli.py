@@ -6,6 +6,7 @@ from build import build
 from complete import complete
 from noise import adopt, detect, propose
 from preview import inspect
+from repair import repair_adopt, repair_export, repair_import
 from workflow import handoff, replace, request, review
 
 
@@ -28,6 +29,9 @@ def main():
     cmd('replace',replace,['bundle','revision','part_id','output'])
     cmd('handoff',handoff,['bundle','target','output'])
     cmd('generation-request',request,['bundle','part_id','provider','model','version','output'])
+    cmd('repair-export',repair_export,['bundle','part_id','fill_mask','provider','model','model_version','output'])
+    cmd('repair-import',repair_import,['bundle','job_dir','result','output']).add_argument('--pose-path')
+    cmd('repair-adopt',repair_adopt,['bundle','candidate_dir','approved_sha','output'])
     args=vars(parser.parse_args())
     func=args.pop('func'); args.pop('command')
     if 'status' in args and args['status'] not in ('accepted','pending','rejected'):

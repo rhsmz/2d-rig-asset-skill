@@ -1,10 +1,10 @@
 ---
 name: 2d-rig-asset-skill
 description: Prepare original 2D character artwork for skeletal animation in Spine or Live2D using local layer and mask ingestion, explicit occlusion estimates, transparent PNGs, manifests, reconstruction and key-pose previews, and non-destructive noise inspection. Use for character part splitting, asset QA, and iterative rig preparation.
-license: MIT (proposed; confirm before publication)
+license: MIT
 compatibility: Python 3.11-3.13 target, Pillow and NumPy; local filesystem and CLI. Tested on Linux with Python 3.13. No network required after dependency installation.
 metadata:
-  version: '0.1.0'
+  version: '0.2.0-dev'
 ---
 
 # 2D rig asset preparation
@@ -22,3 +22,9 @@ metadata:
 5. Run `noise-detect PART_PNG NEW_QA` for each part and reconstructed/pose images. Review independent banding and block scores; unsupported/evaluation-impossible are not passes. For a suspected stripe, make an L protection mask covering facial features, intentional linework, hair and armor edges and other delicate details; use `noise-propose PART_PNG PROTECT_MASK NEW_CANDIDATE`. Inspect before/after, expanded difference and masks, compare detector metrics. Do not propose changes to clean parts; no automatic adoption. Block correction, mottle and alpha fringe are unsupported. If user approves the exact candidate hash, `noise-adopt BUNDLE PART_ID CANDIDATE_DIR APPROVED_SHA NEW_BUNDLE`. Re-run inspect and noise-detect on changed part, reconstruction and all poses; reset part review. Save results; if regression, retain prior bundle. Approval of a candidate is not a general authorization.
 6. Run `handoff BUNDLE spine|live2d NEW_HANDOFF` only as neutral image/placement delivery; never present as native project. Follow official editor guidance with a licensed installation if available and separately record version, import results and visual checks. Native PSD, skeleton export, Cubism mesh/parameters and official runtime testing are not implemented.
 7. Summarize pass/fail/not_evaluable/unsupported independently, review status, hashes, files, commands, unresolved limitations and proposed next steps. Never silently convert missing tests to pass. Run `python -m unittest discover -s tests -v` for code regression before distribution.
+
+## Local repair exchange (v0.2.0-dev)
+- For a missing transparent region on a pending/rejected part, prefer `repair-export BUNDLE PART_ID FULL_CANVAS_BINARY_L_MASK PROVIDER MODEL MODEL_VERSION JOB`. Never mark existing visible or semitransparent pixels as fillable. The job contains private artwork; do not publish it.
+- Obtain a same-canvas RGBA PNG using an independently reviewed and approved local tool. No model is invoked by this skill. Do not claim actual inference unless separately evidenced.
+- Run `repair-import BUNDLE JOB RESULT_PNG CANDIDATE --pose-path POSES`. Review `before.png`, `after.png`, `added-mask.png`, `unfilled-mask.png`, `qa/` and report. Any remaining gap, unwanted shape or pose failure is unresolved, even if static reconstruction passes.
+- Only after the user approves the exact candidate manifest SHA, run `repair-adopt BUNDLE CANDIDATE APPROVED_MANIFEST_SHA NEW_BUNDLE`, then rerun inspect/noise QA. The edited part remains pending. Accepted parts cannot be changed by repair or noise adoption until review is explicitly reopened.

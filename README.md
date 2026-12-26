@@ -1,4 +1,4 @@
-# 2D Rig Asset Skill (v0.1.0 MVP)
+# 2D Rig Asset Skill (v0.2.0-dev)
 
 Spineを主対象にしたローカルの素材準備・検査用 Agent Skill。Live2Dへは中立的なPNGと位置情報を受け渡す。**完全自動のAI素材分割ツールではない**。既存レイヤーまたは利用者/ローカルツールによるマスクが必要。外部サービスを呼び出すコードは含まない。
 
@@ -28,7 +28,7 @@ python scripts/cli.py handoff work/bundle spine work/spine
 | 立ち絵、透過PNG、既存PNGレイヤー | RGBA正規化済み、ユーザー指定マスク/レイヤーの取り込み |
 | 三面図・PSD | ビュー別の手動計画可。自動照合、PSD読書き未実装 |
 | 遮蔽・関節補完 | 指定透明マスク内の近傍色伝播のみ。複雑な髪・顔・装甲は未対応 |
-| 生成AI | モデル名を指定した要求JSONのみ。Nano Banana / See-through / ComfyUI / SAM2 / Qwen の実行アダプタ未実装 |
+| 生成AI | 要求JSONとローカルファイル交換を実装。Nano Banana / See-through / ComfyUI / SAM2 / Qwen の推論アダプタ未実装 |
 | PNG/manifest | クロップ、位置、順序、ピボット、親候補、左右、ハッシュ、推定マスク |
 | 検査 | 再構成・差分・孤立パーツ・剛体キーポーズ。意味的な輪郭・関節破綻の自動判定は未実装 |
 | リグ連携 | 中立ハンドオフのみ。PSD/Spineネイティブ/Cubism出力・公式検証未実装 |
@@ -53,7 +53,7 @@ python scripts/cli.py noise-detect work/revised/parts/torso.png work/noise-revis
 
 Local, offline-first asset preparation and QA for 2D skeletal animation. Requires pre-existing layers or full-canvas masks; no semantic segmentation or AI inference is shipped. Python 3.11–3.13 target; verified only on Linux, Python 3.13.5, Pillow 12.3.0 and NumPy 2.3.5. CPU-only; Windows/macOS, GPU models and large-image performance are untested. Install the reviewed dependencies and run the commands above. Every output directory must be new. Source artwork is never overwritten. Use one transparent, untagged sRGB 8-bit RGBA master per view; maximum 32 MP.
 
-Build ingests masks or existing/generated layers, records crop coordinates, drawing order, pivots, candidate hierarchy, source/model provenance and estimated masks. `complete` is a bounded, explicit-mask neighbor-color propagation candidate, not semantic inpainting. `generation-request` only writes a provider-neutral request, never invokes a model or sends data. Model adapters and PSD I/O are future work. Keep approved assets locked; replace only failed parts via a new bundle.
+Build ingests masks or existing/generated layers, records crop coordinates, drawing order, pivots, candidate hierarchy, source/model provenance and estimated masks. `complete` is a bounded, explicit-mask neighbor-color propagation candidate, not semantic inpainting. `generation-request` only writes a provider-neutral request, never invokes a model or sends data. Offline repair file exchange is available; model inference adapters and PSD I/O are future work. Keep approved assets locked; replace only failed parts via a new bundle.
 
 `inspect` generates reconstruction, pixel difference, isolated layers and hierarchical rigid key-pose previews; no semantic defect detector, mesh rig, or verified official editor export. `handoff` provides neutral PNG/metadata for Spine or Live2D; official compatibility is unverified. `noise-detect` estimates chromatic row stripes and 8px block artifacts with independent heuristics; small or insufficiently opaque parts are not evaluable. Mottle, fringe, distinct burn attribution and block repair are unsupported. `noise-propose` creates a localized candidate only, requires a protection mask, preserves alpha and dimensions; `noise-adopt` requires exact user-approved SHA and creates a derived bundle. Re-run all QA after adoption. Detector thresholds are experimental; no real-world accuracy or production quality guarantee.
 
@@ -64,3 +64,18 @@ Never upload assets, invoke paid APIs, publish, or install/run unreviewed code w
 - [Research / 先行調査](references/RESEARCH.md)
 - [Roadmap](ROADMAP.md)
 - [Third-party notices](THIRD_PARTY.md)
+
+## Local repair exchange / ローカル補完連携 (v0.2.0-dev)
+
+`repair-export` は未承認パーツの全キャンバスPNG、マスター、利用者指定の二値L補完マスク、ハッシュ付き作業票を出力する。監査・承認済みのローカルツールで結果を作成し、同寸RGBA PNGを返す。自動モデル実行・通信・課金は行わない。元の可視画素（半透明も含む）と許可範囲外は変更しない。生成結果から補完領域のみを合成し、差分領域、未充填領域、再構成・ポーズQAを出力する。候補は未採用。モデル情報は要求時の申告値であり、実際のモデル実行を証明しない。
+
+```sh
+python scripts/cli.py repair-export work/bundle head fill-mask.png local user-model pinned-version work/job
+# 別途承認済みのローカルツールから result.png を得る（自動実行なし）
+python scripts/cli.py repair-import work/bundle work/job result.png work/candidate --pose-path samples/robot/poses.json
+# report.json と QA を目視確認し、利用者が candidate_manifest_sha256 を承認した場合のみ実行
+python scripts/cli.py repair-adopt work/bundle work/candidate APPROVED_MANIFEST_SHA work/repaired
+python scripts/cli.py inspect work/repaired work/qa-repaired --pose-path samples/robot/poses.json
+```
+
+English: export an explicit binary full-canvas fill mask over transparent pixels only. Run a separately reviewed local model yourself. Import a same-size RGBA PNG, preserving all original visible pixels, including partial alpha, and rejecting additions outside the fill region. Inspect the candidate and its QA. Adoption requires the exact approved candidate manifest SHA and preserves every other part. Re-run pose and noise QA after adoption. This is a model-neutral filesystem bridge, not verified ComfyUI, See-through or Nano Banana inference. The public sample images are generated on demand; do not commit private workspaces.

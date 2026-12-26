@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+work/
+private-workspace/
+private/
+.env
+.env.*
+*.key
+samples/robot/

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-VERSION = '0.2.2-dev'
+VERSION = '0.3.0-dev'
 
 
 def sha(path):

@@ -42,3 +42,9 @@ metadata:
 - For an opaque uniform background use matte-candidate only as an estimated boundary candidate. Inspect ambiguous pixels, original fine lines and alpha on multiple backgrounds; do not treat a lower background recomposition error as a pass. Never apply it to existing alpha.
 - For See-through or another local layer generator, use import-layers with explicit full-canvas aligned RGBA PNGs, actual provenance and original master SHA. Mark all generated visible pixels inferred. Run QA and key poses separately. Use replace only on unaccepted parts; never modify the original or approved assets.
 - Optional psd-export supports a deliberately restricted PSD subset; unsupported features are errors. PSD parsing and See-through inference are unverified here. Review actual upstream licenses, model weights and dependencies before use; no remote execution or downloads.
+
+## Joint and mesh stage (v0.3.0-dev)
+
+- Explicitly select actual parent-child joints, radius and provisional overlap threshold per joint. Run joint-check with representative poses, preserve its ROI maps, report and source hashes. Never interpret transparent space in a disk as proof of a visual gap. Treat hidden/off-canvas joints as not_evaluable.
+- For suspect rest joints, review the generated full-canvas fill mask, parent drawing order and original visible pixels. Use repair-export with that mask only after reviewing it, run a local approved backend or limited CPU completion, repair-import, then rerun joint-check on the candidate revision. Compare isolated parts, inferred masks, reconstruction and posed appearance. Never unlock accepted parts or adopt automatically.
+- Use mesh-preview for a simple longitudinal strip shear on isolated hair/tail-like parts; inspect before/candidate and neutral mesh JSON. The first bounding-box edge is anchored, not the skeletal pivot. No weight painting, general mesh deformation, native rig export or official editor validation.

@@ -134,3 +134,27 @@ python scripts/cli.py psd-export layers.psd work/psd
 Flat 8-bit RGB, untagged sRGB, normal pixel layers only; groups, masks, clipping, effects, partial opacity, out-of-canvas layers and ICC profiles are rejected. Index records layer order, bounds, visibility and SHA. Manually map exported PNGs to semantic IDs and the original master. See-through may resize/pad its source; explicitly align externally before intake. Native PSD writing, actual See-through inference and Photoshop/editor compatibility are unverified.
 
 日本語：一括処理・指定パーツ再処理、参照マスク比較、単色背景に限定した境界アルファ推定、生成済みPNGレイヤーの取り込みを追加。PSDは限定的な読み出し実装のみで未検証です。候補は自動採用せず、元素材は変更しません。
+
+## v0.3.0-dev — Joint QA and strip-mesh preview / 関節検査と帯状メッシュ
+
+A joint plan explicitly lists child part IDs, disk radii in master pixels (2..128) and overlap thresholds in (0,1]. Parent and pivot are taken from the validated manifest. The threshold is an experiment, not a universal quality standard.
+```json
+{"joints":[{"child":"arm_l","radius":12,"min_overlap_ratio":0.08}]}
+```
+```bash
+python scripts/cli.py joint-check work/bundle joints.json work/joints --pose-path samples/robot/poses.json
+```
+Rest is always included; additional poses use the existing angles/hidden/show schema (rest is reserved). Green shows alpha >=128 in both parts, red shows neither reaches that threshold, gray shows the remainder. Maps are ROI-sized; report records origin and overlap ratio (intersection divided by the entire disk). Hidden or out-of-canvas joints are not_evaluable. Uncovered pixels may be intentional. No anatomical diagnosis, visible-occlusion test or product-runtime compatibility claim.
+
+For suspect rest joints, an unlocked child may receive a full-canvas binary fill-mask proposal limited to fully opaque parent pixels and fully transparent child pixels. Review its placement and drawing order before running repair-export, complete or a reviewed local model, repair-import and joint-check again on the candidate revision. A better overlap score alone is not approval; inspect rest reconstruction, isolated parts and poses. No source modification or automatic adoption.
+
+Strip mesh preview:
+```json
+{"axis":"y","offsets":[0,6,12,4]}
+```
+```bash
+python scripts/cli.py mesh-preview work/bundle arm_l mesh-spec.json work/mesh
+```
+Axis y shifts each horizontal strip edge along x; axis x shifts vertical strip edges along y. Supply 2..17 offsets in pixels, starting at zero; deformation that exceeds the canvas or has too many strips for the part is rejected. Output is isolated before/candidate RGBA and mesh.json with vertices, deformed vertices, UVs, triangles and hashes. This is a restricted shear preview anchored at the first bbox edge, not skeletal skinning, pivot anchoring or a native mesh format. No modification of the bundle.
+
+日本語：関節周囲の親子アルファ重なりを静止・指定ポーズで検査し、未承認の子パーツにのみ補完マスク候補を出力します。閾値は個別に指定し、合格判定を実用品質の保証にしないでください。帯状メッシュは独立プレビューのみ。実モデル推論、三面図形状照合、スキニング、公式エディタ連携、CIは未検証または未実装です。

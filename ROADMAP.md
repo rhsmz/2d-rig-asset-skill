@@ -31,3 +31,10 @@ No time or automation guarantees. Prioritize working local adapter over cloud in
 - Aligned PNG layer intake with conservative inferred coverage and reconstruction QA.
 - Optional restricted PSD export adapter added but actual PSD parsing untested (psd-tools unavailable).
 - Next: real See-through/SAM2 integration and validation, transparent boundary benchmark, robust PSD import, occlusion-aware joints and mesh preparation. No production quality or native editor compatibility claim.
+
+## v0.3.0-dev checkpoint
+
+- Independent parent-child overlap QA across rest and configured poses, local diagnostic maps and transparent-only rest fill-mask proposals for unlocked parts.
+- Existing repair pipeline can consume reviewed masks and re-evaluate a candidate; no auto-adoption.
+- Axis-aligned strip mesh vertices/UV/triangles and isolated shear preview; not full skinning.
+- Existing 24 regression tests plus four new rig tests run successfully locally (Python 3.13.5). Real AI generation, full anatomy/occlusion checking, multi-view reference indexing, weighted mesh rendering and GitHub Actions remain future work.

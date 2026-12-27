@@ -3,6 +3,7 @@ import argparse
 import json
 
 from build import build
+from rig import joint_check, mesh_preview
 from prepare import batch_segment, import_layers, matte_candidate, psd_export
 from segment import segment
 from comfy import comfy_run
@@ -50,6 +51,8 @@ def main():
     cmd('matte-candidate',matte_candidate,['image','binary_mask','background','output']).add_argument('--radius',type=int,default=3)
     cmd('import-layers',import_layers,['master','mapping','output'])
     cmd('psd-export',psd_export,['psd_path','output'])
+    cmd('joint-check',joint_check,['bundle','joint_plan','output']).add_argument('--pose-path')
+    cmd('mesh-preview',mesh_preview,['bundle','part_id','spec_path','output'])
     args=vars(parser.parse_args())
     func=args.pop('func'); args.pop('command')
     if 'status' in args and args['status'] not in ('accepted','pending','rejected'):

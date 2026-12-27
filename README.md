@@ -158,3 +158,25 @@ python scripts/cli.py mesh-preview work/bundle arm_l mesh-spec.json work/mesh
 Axis y shifts each horizontal strip edge along x; axis x shifts vertical strip edges along y. Supply 2..17 offsets in pixels, starting at zero; deformation that exceeds the canvas or has too many strips for the part is rejected. Output is isolated before/candidate RGBA and mesh.json with vertices, deformed vertices, UVs, triangles and hashes. This is a restricted shear preview anchored at the first bbox edge, not skeletal skinning, pivot anchoring or a native mesh format. No modification of the bundle.
 
 日本語：関節周囲の親子アルファ重なりを静止・指定ポーズで検査し、未承認の子パーツにのみ補完マスク候補を出力します。閾値は個別に指定し、合格判定を実用品質の保証にしないでください。帯状メッシュは独立プレビューのみ。実モデル推論、三面図形状照合、スキニング、公式エディタ連携、CIは未検証または未実装です。
+
+## v0.3.1-dev — Multi-view references and weighted mesh / 三面図・ウェイト付きメッシュ
+
+Register manually annotated reference crops linked to an existing bundle. The source sheet must already be normalized to untagged sRGB; record the normalized sheet's SHA-256 and keep the original separately. No scaling/mirroring or automatic registration is performed. Coordinates are source-sheet pixels with exclusive right/bottom crop bounds. Missing annotations are not evidence of absence.
+```json
+{"master_sha256":"MASTER_SHA256","views":[{"view":"front","image":"sheet.png","sha256":"SHEET_SHA256","crop":[0,0,300,900],"facing":"front","parts":{"head":{"visibility":"visible","point":[150,80]}}}]}
+```
+```bash
+python scripts/cli.py reference-index work/bundle views.json work/references
+```
+Use view names front, side, back, three_quarter; specify visibility visible, partial, occluded or unknown. The output indexes crop-relative and normalized landmarks, coverage, missing views and source hashes. It is a reference aid, not 3D reconstruction or cross-view alignment.
+
+Weighted mesh preview: define 2–8 virtual bones with strictly increasing pivots along x or y, all inside the chosen part bbox, using master coordinates. Each angle is a local clockwise rotation in degrees (-90..90). Each vertex receives at most two adjacent bone weights summing to 1. OpenCV is required for nonzero-angle rendering (install the existing optional local requirements). Example values must be adapted to the part bbox:
+```json
+{"axis":"y","bones":[{"id":"base","pivot":[100,100]},{"id":"mid","pivot":[110,160],"angle":5},{"id":"tip","pivot":[120,220],"angle":4}]}
+```
+```bash
+python scripts/cli.py skin-preview work/bundle tail skin.json work/skin
+```
+Produces before.png, candidate.png and mesh.json (rest/deformed vertices, UV, triangles, weights, chain, hashes). Out-of-canvas deformation, folded/compressed triangles and overlapping triangle interiors sampled at pixel centers are rejected. Limit 8MP; rectangular strip topology, not silhouette triangulation, no IK or full-character skinning, no native editor compatibility. This isolated preview does not adopt or change any part.
+
+日本語：三面図の切り出し・手動注釈・欠落ビュー管理を追加。仮想骨2〜8本の線形ブレンドスキニングをCPU実行し、頂点・UV・ウェイト・親子骨を中立JSONへ出力します。画像の自動位置合わせ、意味的な遮蔽補完、製品エディタでの動作は未確認です。

@@ -3,6 +3,7 @@ import argparse
 import json
 
 from build import build
+from advanced import reference_index, skin_preview
 from rig import joint_check, mesh_preview
 from prepare import batch_segment, import_layers, matte_candidate, psd_export
 from segment import segment
@@ -53,6 +54,8 @@ def main():
     cmd('psd-export',psd_export,['psd_path','output'])
     cmd('joint-check',joint_check,['bundle','joint_plan','output']).add_argument('--pose-path')
     cmd('mesh-preview',mesh_preview,['bundle','part_id','spec_path','output'])
+    cmd('reference-index',reference_index,['bundle','plan','output'])
+    cmd('skin-preview',skin_preview,['bundle','part_id','spec_path','output'])
     args=vars(parser.parse_args())
     func=args.pop('func'); args.pop('command')
     if 'status' in args and args['status'] not in ('accepted','pending','rejected'):

@@ -38,3 +38,9 @@ No time or automation guarantees. Prioritize working local adapter over cloud in
 - Existing repair pipeline can consume reviewed masks and re-evaluate a candidate; no auto-adoption.
 - Axis-aligned strip mesh vertices/UV/triangles and isolated shear preview; not full skinning.
 - Existing 24 regression tests plus four new rig tests run successfully locally (Python 3.13.5). Real AI generation, full anatomy/occlusion checking, multi-view reference indexing, weighted mesh rendering and GitHub Actions remain future work.
+
+## v0.3.1-dev checkpoint
+- Source-hash-linked multi-view crop index and manually supplied visibility/landmarks; no automatic multi-view registration or generation.
+- Single-part virtual bone chains, normalized adjacent-bone weights, CPU triangle rasterization and neutral mesh output; no full-character integration, IK or native editor verification.
+- Four new tests and 17 earlier tests executed in the available v0.2.0-dev local work copy with new advanced module; not a complete v0.3.1-dev repository test. Full regression/CLI integration still needs verification against the current GitHub tree.
+- Next: whole-character weighted pose integration, Spine version-specific handoff and Live2D PSD preparation; real inference, PSD round-trip and native editor verification remain open.

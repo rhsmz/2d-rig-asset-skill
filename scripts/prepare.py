@@ -129,6 +129,7 @@ def import_layers(master, mapping, output):
         raise ValueError('mapping/master hash mismatch')
     out = fresh(output)
     shutil.copyfile(master, out / 'master.png')
+    (out / 'layers').mkdir()
     parts = []
     for entry in entries:
         pid = entry['id']
@@ -142,14 +143,14 @@ def import_layers(master, mapping, output):
         provenance = entry['provenance']
         if not all(provenance.get(k) for k in ('provider', 'model', 'version', 'method')):
             raise ValueError('explicit layer provenance required')
-        layer.save(out / f'{pid}.png')
+        layer.save(out / 'layers' / f'{pid}.png')
         p = {k: entry[k] for k in ('id', 'pivot', 'draw_order', 'parent', 'side', 'semantic', 'visible') if k in entry}
-        p.update(layer=f'{pid}.png', provenance=dict(provenance, original_layer_sha256=sha(source), mapping_sha256=sha(mapping)))
+        p.update(layer=f'layers/{pid}.png', provenance=dict(provenance, original_layer_sha256=sha(source), mapping_sha256=sha(mapping)))
         # AI生成レイヤーは可視領域全体を推定として扱う。真の遮蔽領域の特定を保証しない。
         if provenance['method'] != 'existing-layer':
             inferred = np.uint8(np.asarray(layer)[:, :, 3] > 0) * 255
-            Image.fromarray(inferred).save(out / f'{pid}-inferred.png')
-            p['inferred_mask'] = f'{pid}-inferred.png'
+            Image.fromarray(inferred).save(out / 'layers' / f'{pid}-inferred.png')
+            p['inferred_mask'] = f'layers/{pid}-inferred.png'
         parts.append(p)
     write_json(out / 'plan.json', {'master': 'master.png', 'parts': parts, 'view': spec.get('view', 'unknown')})
     build(out / 'plan.json', out / 'bundle')

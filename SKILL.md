@@ -35,3 +35,10 @@ metadata:
 - For SAM2 select the installed trusted model/config and explicit device, in a network-isolated environment. Inspect point mismatches, contour, alpha, fine details and reconstruction; binary masks cannot recover fractional alpha from opaque backgrounds. Do not report model score as verified quality.
 - For ComfyUI require explicit user confirmation of network isolation and workflow SHA before `comfy-run --isolated`; use only reviewed local models/nodes, pre-staged inputs and API-format graphs returning one RGBA PNG. Do not compute and substitute an approval SHA on behalf of the user. The client cannot verify server egress. Never submit to remote hosts or paid services.
 - Run repair-import and inspect before presenting any candidate for approval; retain the master and accepted parts. Actual SAM2/ComfyUI/See-through inference is unverified; mock protocol tests do not establish model or editor compatibility.
+
+## Batch and layer intake (v0.2.2-dev)
+
+- Use batch-segment with explicit part IDs and coordinate prompt files; record comparison masks as references, never ground truth. Review overlaps, uncovered pixels (selected scope only) and failed entries. Retry only selected failed/unaccepted parts in a fresh directory.
+- For an opaque uniform background use matte-candidate only as an estimated boundary candidate. Inspect ambiguous pixels, original fine lines and alpha on multiple backgrounds; do not treat a lower background recomposition error as a pass. Never apply it to existing alpha.
+- For See-through or another local layer generator, use import-layers with explicit full-canvas aligned RGBA PNGs, actual provenance and original master SHA. Mark all generated visible pixels inferred. Run QA and key poses separately. Use replace only on unaccepted parts; never modify the original or approved assets.
+- Optional psd-export supports a deliberately restricted PSD subset; unsupported features are errors. PSD parsing and See-through inference are unverified here. Review actual upstream licenses, model weights and dependencies before use; no remote execution or downloads.

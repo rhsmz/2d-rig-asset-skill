@@ -16,3 +16,7 @@ Sample robot and synthetic fixtures are independently generated geometric artwor
 - OpenCV source Apache-2.0; Python packaging MIT; wheel contents have additional notices (https://github.com/opencv/opencv-python). Tested cv2 4.13.0, distribution 4.13.0.92. Do not install multiple cv2 distributions in the same environment.
 - SAM-2 package declares Apache-2.0 (https://github.com/facebookresearch/sam2/blob/main/setup.py); verify exact code revision, checkpoint terms, Torch and transitive packages before use. No bundled weights and no tested real model environment.
 - ComfyUI server GPL-3.0 (https://github.com/Comfy-Org/ComfyUI/blob/master/LICENSE); this project uses independent HTTP client code, no server code bundled. Review selected custom nodes and weights separately. See-through dedicated integration not verified.
+
+## Optional PSD adapter
+- psd-tools: MIT per upstream repository (https://github.com/psd-tools/psd-tools); API reference https://psd-tools.readthedocs.io/en/stable/usage/layers.html . Verify the installed release and dependencies. Not installed or run in this test environment; no code or PSD assets copied.
+- See-through PSD output is referenced from https://github.com/shitagaki-lab/see-through . Imported PNG layers require explicit alignment and provenance. No upstream model or workflow included.

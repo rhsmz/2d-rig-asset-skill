@@ -23,3 +23,11 @@ No time or automation guarantees. Prioritize working local adapter over cloud in
 - Optional SAM2 image predictor adapter implemented, mocked at the adapter boundary only; real checkpoint/GPU inference pending.
 - Local ComfyUI API runner implemented with loopback-only requests, no redirects/proxy, explicit reviewed-workflow hash and user-attested isolation. Mock server verified; actual ComfyUI/See-through workflow and model tests pending.
 - Next: validate trusted local model on real artwork, multi-part prompt plans, alpha matting and See-through layer/PSD import. No production-quality segmentation claim.
+
+## v0.2.2-dev checkpoint
+
+- Multi-part prompt processing, selected retries, optional reference IoU/difference counts and overlap map.
+- Narrow-band solid-background alpha candidate; CPU tested, not general-purpose matting.
+- Aligned PNG layer intake with conservative inferred coverage and reconstruction QA.
+- Optional restricted PSD export adapter added but actual PSD parsing untested (psd-tools unavailable).
+- Next: real See-through/SAM2 integration and validation, transparent boundary benchmark, robust PSD import, occlusion-aware joints and mesh preparation. No production quality or native editor compatibility claim.

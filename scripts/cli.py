@@ -3,6 +3,7 @@ import argparse
 import json
 
 from build import build
+from prepare import batch_segment, import_layers, matte_candidate, psd_export
 from segment import segment
 from comfy import comfy_run
 from complete import complete
@@ -41,6 +42,14 @@ def main():
     p=cmd('comfy-run',comfy_run,['workflow','output_node','approved_sha','output'])
     p.add_argument('--port',type=int,default=8188); p.add_argument('--timeout',type=int,default=600)
     p.add_argument('--isolated',action='store_true')
+    p=cmd('batch-segment',batch_segment,['image','plan','output'])
+    p.add_argument('--backend',choices=['grabcut','sam2'],default='grabcut')
+    p.add_argument('--checkpoint'); p.add_argument('--config')
+    p.add_argument('--device',choices=['cpu','cuda'],default='cpu')
+    p.add_argument('--part',action='append')
+    cmd('matte-candidate',matte_candidate,['image','binary_mask','background','output']).add_argument('--radius',type=int,default=3)
+    cmd('import-layers',import_layers,['master','mapping','output'])
+    cmd('psd-export',psd_export,['psd_path','output'])
     args=vars(parser.parse_args())
     func=args.pop('func'); args.pop('command')
     if 'status' in args and args['status'] not in ('accepted','pending','rejected'):

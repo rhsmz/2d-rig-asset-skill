@@ -104,3 +104,33 @@ python scripts/cli.py comfy-run workflow-api.json 9 APPROVED_WORKFLOW_SHA256 wor
 The returned result.png is only a candidate; for repairs pass it to repair-import with the corresponding existing job and check QA before adoption. Timeout does not cancel the server queue. ComfyUI transport was tested against a local mock server; actual See-through custom nodes, workflow compatibility and real inference are not yet tested. No preset workflow or weights bundled.
 
 日本語：GrabCutで矩形・点指定の分割をCPU実行できます。SAM2は任意のローカル重みを使用する接続実装で、実推論未検証です。ComfyUIは隔離済みローカルサーバーと承認済みワークフローのみを対象にし、結果を自動採用しません。See-through専用ワークフロー、透過マッティング、意味的な自動分割・遮蔽補完は未完了です。
+
+## v0.2.2-dev — Batch segmentation / 透過境界・レイヤー取り込み
+
+Batch candidates are independent of existing bundles. A failed part is recorded without replacing any accepted part. A reference mask is optional and is not ground truth. SAM2 is loaded for each part; real inference and efficient predictor reuse are pending.
+```json
+{"parts":[{"id":"head","prompt":"head.json","reference_mask":"previous-head.png"},{"id":"tail","prompt":"tail.json"}]}
+```
+```bash
+python scripts/cli.py batch-segment input.png batch.json work/batch
+python scripts/cli.py batch-segment input.png batch.json work/retry --part tail
+python scripts/cli.py matte-candidate opaque.png mask.png 246,248,254 work/matte --radius 3
+```
+Matte candidate: requires opaque source, binary mask and known uniform RGB background; approximate narrow-band alpha and RGB estimation, max 8MP. Existing alpha is rejected rather than overwritten. Examine before/candidate/estimated mask/alpha difference, ambiguity count and visual comparison on multiple backgrounds. Lower recomposition error on the assumed background does not prove correct boundaries. Do not auto-adopt.
+
+Layer intake: prepare a transparent RGBA master and full-canvas RGBA PNG layers, already aligned (no resizing). For See-through output, supply actual provider/model/version and method other than existing-layer. The entire generated visible area is marked inferred. No model execution is asserted.
+```json
+{"master_sha256":"MASTER_SHA256","view":"front","parts":[{"id":"head","file":"layer_000.png","draw_order":0,"pivot":[100,80],"parent":null,"side":"center","provenance":{"provider":"see-through","model":"ACTUAL_MODEL","version":"ACTUAL_VERSION","method":"generated"}}]}
+```
+```bash
+python scripts/cli.py import-layers master.png mapping.json work/imported
+```
+The importer writes a new pending bundle and QA. Review and use replace for individual unaccepted parts of a matching existing master. Never replace an accepted part.
+
+Optional PSD extraction (experimental, real PSD execution not verified in this environment): install a reviewed psd-tools release separately (API reference 1.29.0). Use only trusted local files.
+```bash
+python scripts/cli.py psd-export layers.psd work/psd
+```
+Flat 8-bit RGB, untagged sRGB, normal pixel layers only; groups, masks, clipping, effects, partial opacity, out-of-canvas layers and ICC profiles are rejected. Index records layer order, bounds, visibility and SHA. Manually map exported PNGs to semantic IDs and the original master. See-through may resize/pad its source; explicitly align externally before intake. Native PSD writing, actual See-through inference and Photoshop/editor compatibility are unverified.
+
+日本語：一括処理・指定パーツ再処理、参照マスク比較、単色背景に限定した境界アルファ推定、生成済みPNGレイヤーの取り込みを追加。PSDは限定的な読み出し実装のみで未検証です。候補は自動採用せず、元素材は変更しません。
